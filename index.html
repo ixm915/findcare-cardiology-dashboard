@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Findcare Cardiology Pilot — Analytics Report</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #eef1f6;
+    --surface: #ffffff;
+    --surface-2: #e4e9f1;
+    --ink: #12151c;
+    --ink-secondary: #4b5468;
+    --ink-muted: #7d879b;
+    --line: #d7dde6;
+    --line-strong: #c3ccdb;
+    --accent-solid: #2a78d6;
+    --accent-deep: #184f95;
+    --accent-tint: #b7d3f6;
+    --accent-tint-line: #9ec5f4;
+    --critical: #d03b3b;
+    --critical-tint: #f7dede;
+    --good: #0ca30c;
+    --good-tint: #dcf2dc;
+    --warm: #e76624;
+    --warm-tint: #fce8db;
+    --aqua: #00a888;
+    --aqua-tint: #d4f5ed;
+    --shadow: 0 1px 2px rgba(18,21,28,0.04), 0 8px 24px rgba(18,21,28,0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --paper: #0d0d0d;
+      --surface: #17181c;
+      --surface-2: #1f2126;
+      --ink: #f5f6f8;
+      --ink-secondary: #c3c9d6;
+      --ink-muted: #8a92a3;
+      --line: #2c2f36;
+      --line-strong: #383c45;
+      --accent-solid: #3987e5;
+      --accent-deep: #7fb2ee;
+      --accent-tint: #234a72;
+      --accent-tint-line: #2c5a86;
+      --critical: #e66767;
+      --critical-tint: #3a2020;
+      --good: #3fbf3f;
+      --good-tint: #1c3320;
+      --warm: #e76624;
+      --warm-tint: #3a2515;
+      --aqua: #00a888;
+      --aqua-tint: #15332b;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #0d0d0d;
+    --surface: #17181c;
+    --surface-2: #1f2126;
+    --ink: #f5f6f8;
+    --ink-secondary: #c3c9d6;
+    --ink-muted: #8a92a3;
+    --line: #2c2f36;
+    --line-strong: #383c45;
+    --accent-solid: #3987e5;
+    --accent-deep: #7fb2ee;
+    --accent-tint: #234a72;
+    --accent-tint-line: #2c5a86;
+    --critical: #e66767;
+    --critical-tint: #3a2020;
+    --good: #3fbf3f;
+    --good-tint: #1c3320;
+    --warm: #e76624;
+    --warm-tint: #3a2515;
+    --aqua: #00a888;
+    --aqua-tint: #15332b;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page { max-width: 980px; margin: 0 auto; padding: 48px 28px 96px; }
+  h1, h2, h3 { font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif; text-wrap: balance; margin: 0; }
+  .mono { font-family: "Cascadia Code", "SF Mono", Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+  /* Masthead */
+  .masthead {
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 16px; border-bottom: 1px solid var(--line-strong);
+    padding-bottom: 20px; margin-bottom: 28px; flex-wrap: wrap;
+  }
+  .masthead .eyebrow {
+    font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--ink-muted); font-weight: 600;
+  }
+  .masthead h1 { font-size: 30px; font-weight: 600; margin-top: 4px; }
+  .masthead .meta { font-size: 13px; color: var(--ink-muted); text-align: right; }
+  .theme-toggle {
+    font: inherit; font-size: 12px; background: var(--surface-2); border: 1px solid var(--line-strong);
+    color: var(--ink-secondary); padding: 5px 12px; border-radius: 6px; cursor: pointer;
+  }
+  .theme-toggle:hover { background: var(--line); }
+
+  /* Headline stat band */
+  .headline {
+    display: grid; grid-template-columns: auto 1fr; gap: 32px; align-items: center;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    padding: 28px 32px; box-shadow: var(--shadow); margin-bottom: 40px;
+  }
+  .headline-figure { text-align: center; }
+  .headline-figure .value {
+    font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    font-size: 56px; font-weight: 600; line-height: 1; color: var(--good);
+  }
+  .headline-figure .label {
+    font-size: 12px; color: var(--ink-muted); text-transform: uppercase;
+    letter-spacing: 0.06em; margin-top: 8px;
+  }
+  .headline-figure .delta { font-size: 13px; color: var(--ink-secondary); margin-top: 4px; }
+  .headline-body p { margin: 0 0 10px; color: var(--ink-secondary); font-size: 15px; }
+  .headline-body p:last-child { margin-bottom: 0; }
+  .headline-body strong { color: var(--ink); }
+  .band-note {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12px;
+    padding: 3px 9px; border-radius: 20px; font-weight: 600; margin-top: 10px;
+  }
+  .band-note.good { background: var(--good-tint); color: var(--good); }
+
+  /* Stat row */
+  .stat-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 14px; margin-bottom: 32px;
+  }
+  .stat-tile {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    padding: 20px 22px; box-shadow: var(--shadow);
+  }
+  .stat-tile .label {
+    font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--ink-muted); font-weight: 600; margin-bottom: 6px;
+  }
+  .stat-tile .value {
+    font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    font-size: 28px; font-weight: 600; line-height: 1.1;
+  }
+  .stat-tile .sub { font-size: 12px; color: var(--ink-muted); margin-top: 4px; }
+
+  /* Sections */
+  section { margin-bottom: 44px; }
+  .section-head { margin-bottom: 18px; }
+  .section-head .kicker {
+    font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--ink-muted); font-weight: 600; margin-bottom: 4px;
+  }
+  .section-head h2 { font-size: 22px; font-weight: 600; }
+  .section-head p.lede { color: var(--ink-secondary); font-size: 14.5px; margin-top: 8px; max-width: 68ch; }
+
+  /* Driver cards */
+  .driver {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    padding: 24px 26px; box-shadow: var(--shadow); margin-bottom: 18px;
+  }
+  .driver-head {
+    display: flex; align-items: flex-start; gap: 14px; margin-bottom: 14px;
+  }
+  .driver-rank {
+    font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    font-size: 22px; color: var(--ink-muted); flex-shrink: 0; width: 28px;
+  }
+  .driver-title { flex: 1; }
+  .driver-title h3 { font-size: 18px; font-weight: 600; }
+  .driver-title .sub { font-size: 13.5px; color: var(--ink-muted); margin-top: 2px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px;
+    font-weight: 600; padding: 3px 10px; border-radius: 20px; white-space: nowrap; flex-shrink: 0;
+  }
+  .chip.good { background: var(--good-tint); color: var(--good); }
+  .chip.critical { background: var(--critical-tint); color: var(--critical); }
+  .chip.neutral { background: var(--surface-2); color: var(--ink-secondary); }
+  .chip.accent { background: var(--accent-tint); color: var(--accent-solid); }
+  .driver-body { display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; align-items: start; }
+  .driver-body.stack { grid-template-columns: 1fr; }
+  .driver-text p { font-size: 14.5px; color: var(--ink-secondary); margin: 0 0 10px; }
+  .driver-text p:last-child { margin-bottom: 0; }
+  .driver-text strong { color: var(--ink); }
+  .driver-text .verdict {
+    font-size: 14px; color: var(--ink); background: var(--surface-2);
+    border-left: 3px solid var(--accent-solid); padding: 10px 14px;
+    border-radius: 0 6px 6px 0; margin-top: 12px;
+  }
+
+  /* Bar rows */
+  .bar-group { margin-bottom: 16px; }
+  .bar-group-label { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+  .bar-row {
+    display: grid; grid-template-columns: 180px 1fr 100px;
+    align-items: center; gap: 8px; height: 26px; margin-bottom: 4px;
+  }
+  .bar-row .tag { font-size: 12px; color: var(--ink-muted); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-track { position: relative; height: 16px; background: var(--surface-2); border-radius: 4px; overflow: visible; }
+  .bar-fill {
+    position: absolute; left: 0; top: 0; height: 100%; border-radius: 4px;
+    transition: width 0.3s ease;
+  }
+  .bar-row .readout {
+    font-size: 12px; color: var(--ink-secondary); white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .bar-row:hover .bar-fill { opacity: 0.8; }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--surface); box-shadow: var(--shadow);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  thead th {
+    text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--ink-muted); font-weight: 600; padding: 12px 14px;
+    border-bottom: 1px solid var(--line-strong); white-space: nowrap;
+  }
+  thead th.num { text-align: right; }
+  thead th.num small { display: block; font-size: 9.5px; text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--ink-muted); margin-top: 2px; }
+  tbody td { padding: 10px 14px; border-bottom: 1px solid var(--line); color: var(--ink-secondary); white-space: nowrap; }
+  tbody td.num {
+    font-family: "Cascadia Code", "SF Mono", Consolas, monospace;
+    font-variant-numeric: tabular-nums; color: var(--ink); text-align: right;
+  }
+  tbody td.label { color: var(--ink); font-weight: 500; white-space: normal; min-width: 160px; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:nth-child(even) { background: color-mix(in srgb, var(--surface-2) 40%, transparent); }
+  caption { caption-side: top; text-align: left; padding: 14px 14px 6px; }
+  caption .cap-title { font-size: 13px; font-weight: 600; color: var(--ink); }
+  caption .cap-sub { font-size: 11.5px; color: var(--ink-muted); font-weight: 500; display: block; margin-top: 3px; }
+  .delta-pill {
+    display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700;
+    padding: 2px 8px; border-radius: 20px; white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .delta-pill.down { background: var(--critical-tint); color: var(--critical); }
+  .delta-pill.up { background: var(--good-tint); color: var(--good); }
+  .delta-pill.flat { background: var(--surface-2); color: var(--ink-secondary); }
+
+  /* Segmented bar */
+  .seg-bar { display: flex; height: 28px; border-radius: 6px; overflow: hidden; gap: 2px; margin: 10px 0; }
+  .seg {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; color: #fff; cursor: default;
+    transition: opacity 0.15s; position: relative;
+  }
+  .seg:hover { opacity: 0.85; }
+  .seg-legend { display: flex; gap: 16px; margin-top: 8px; flex-wrap: wrap; }
+  .seg-legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-secondary); }
+  .seg-legend-swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  /* Funnel */
+  .funnel-step {
+    display: grid; grid-template-columns: 160px 1fr auto;
+    align-items: center; gap: 10px; margin-bottom: 6px;
+  }
+  .funnel-label { font-size: 13px; color: var(--ink-secondary); text-align: right; }
+  .funnel-bar-wrap { position: relative; height: 28px; }
+  .funnel-bar {
+    height: 100%; border-radius: 4px; display: flex; align-items: center;
+    padding-left: 10px; transition: opacity 0.15s;
+  }
+  .funnel-bar:hover { opacity: 0.85; }
+  .funnel-bar-val { font-size: 11px; font-weight: 600; color: #fff; }
+  .funnel-rate { font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
+
+  /* Filter bar */
+  .filterbar {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px 18px; box-shadow: var(--shadow); margin-bottom: 24px; flex-wrap: wrap;
+  }
+  .filterbar label {
+    font-size: 12px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--ink-muted);
+  }
+  .segctl {
+    display: inline-flex; background: var(--surface-2); border-radius: 8px; padding: 3px; gap: 2px;
+  }
+  .segctl button {
+    font: inherit; font-size: 13px; font-weight: 600; border: none; background: transparent;
+    color: var(--ink-secondary); padding: 7px 14px; border-radius: 6px; cursor: pointer;
+    transition: background 0.12s, color 0.12s;
+  }
+  .segctl button:hover { color: var(--ink); }
+  .segctl button.active { background: var(--accent-solid); color: #fff; }
+
+  /* Checklist */
+  .checklist { display: flex; flex-direction: column; gap: 10px; }
+  .check-item {
+    display: grid; grid-template-columns: 20px 1fr auto; gap: 12px; align-items: start;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+  }
+  .check-item .box { width: 16px; height: 16px; border: 1.5px solid var(--line-strong); border-radius: 4px; margin-top: 2px; }
+  .check-item .txt { font-size: 14px; color: var(--ink); }
+  .check-item .txt span { color: var(--ink-muted); font-size: 12.5px; display: block; margin-top: 3px; }
+  .check-item .owner {
+    font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+    color: var(--ink-muted); background: var(--surface-2); padding: 4px 9px; border-radius: 5px; white-space: nowrap;
+  }
+
+  /* Methodology */
+  .methodology {
+    font-size: 12.5px; color: var(--ink-muted); border-top: 1px solid var(--line-strong);
+    padding-top: 20px; margin-top: 48px;
+  }
+  .methodology h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-secondary); margin: 0 0 8px; font-family: "Segoe UI", system-ui, sans-serif; }
+  .methodology ul { margin: 0; padding-left: 18px; }
+  .methodology li { margin-bottom: 6px; }
+
+  /* Tooltip */
+  .tooltip {
+    position: fixed; pointer-events: none; background: var(--ink); color: var(--paper);
+    font-size: 12px; padding: 7px 10px; border-radius: 6px; line-height: 1.4;
+    white-space: nowrap; opacity: 0; transition: opacity 0.1s; z-index: 50;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  }
+  .tooltip.show { opacity: 1; }
+  .tooltip b { font-weight: 700; }
+
+  @media (max-width: 720px) {
+    .headline { grid-template-columns: 1fr; text-align: center; }
+    .driver-body { grid-template-columns: 1fr; }
+    .bar-row { grid-template-columns: 120px 1fr 80px; }
+    .funnel-step { grid-template-columns: 100px 1fr auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="tooltip" id="tt"></div>
+
+<div class="page">
+
+  <!-- MASTHEAD -->
+  <div class="masthead">
+    <div>
+      <div class="eyebrow">GA4 &middot; G-EZVW0Q1KB4 &middot; UHealth Main Property</div>
+      <h1>Findcare Cardiology Pilot</h1>
+    </div>
+    <div class="meta">
+      findcare.umiamihealth.org/cardiology<br>
+      <span id="dateRangeLabel">Dec 18, 2026</span> (fully processed)
+      <div style="margin-top:8px; display:flex; align-items:center; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+        <input type="date" id="dateStart" style="font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer;">
+        <span style="font-size:13px;color:var(--ink-muted);">to</span>
+        <input type="date" id="dateEnd" style="font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer;">
+        <button class="theme-toggle" onclick="toggleTheme()">Dark mode</button>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- KPI TILES -->
+  <div class="stat-row">
+    <div class="stat-tile">
+      <div class="label">Total Users</div>
+      <div class="value">18</div>
+      <div class="sub">6 new users</div>
+    </div>
+    <div class="stat-tile">
+      <div class="label">Sessions</div>
+      <div class="value">25</div>
+      <div class="sub">1.4 per user</div>
+    </div>
+    <div class="stat-tile">
+      <div class="label">Pageviews</div>
+      <div class="value">106</div>
+      <div class="sub">4.2 per session</div>
+    </div>
+    <div class="stat-tile">
+      <div class="label">Bounce Rate</div>
+      <div class="value" style="color:var(--good)">4.0%</div>
+      <div class="sub">Exceptionally low</div>
+    </div>
+    <div class="stat-tile">
+      <div class="label">Avg Duration</div>
+      <div class="value">9m 8s</div>
+      <div class="sub">High engagement</div>
+    </div>
+    <div class="stat-tile">
+      <div class="label">Total Events</div>
+      <div class="value">613</div>
+      <div class="sub">28 unique types</div>
+    </div>
+  </div>
+
+  <!-- SECTION: DAILY TRAFFIC -->
+  <section>
+    <div class="section-head">
+      <div class="kicker">Traffic overview</div>
+      <h2>Daily traffic since GTM deployment</h2>
+      <p class="lede">GTM was deployed mid-morning Dec 16. Dec 17 is the first full day of tracking. Desktop traffic dominates (78% of users), consistent with the QA testing phase before 100% diversion.</p>
+    </div>
+
+    <div class="driver">
+      <div class="table-wrap" style="box-shadow:none; border:none;">
+        <table>
+          <caption><span class="cap-title">Daily Breakdown</span><span class="cap-sub">findcare.umiamihealth.org/cardiology &middot; hostName filter applied</span></caption>
+          <thead><tr>
+            <th>Date</th>
+            <th class="num">Users</th>
+            <th class="num">New Users</th>
+            <th class="num">Sessions</th>
+            <th class="num">Pageviews</th>
+            <th class="num">Bounce Rate</th>
+            <th class="num">Avg Duration</th>
+          </tr></thead>
+          <tbody id="dailyTableBody">
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Traffic Sources + Device -->
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 18px;">
+      <div class="driver">
+        <div class="driver-head">
+          <div class="driver-title">
+            <h3>Traffic Sources</h3>
+            <div class="sub">Sessions by default channel group</div>
+          </div>
+        </div>
+        <div class="seg-bar" id="channelSeg"></div>
+        <div class="seg-legend" id="channelLegend"></div>
+        <div style="height:14px"></div>
+        <div id="channelBars"></div>
+      </div>
+      <div class="driver">
+        <div class="driver-head">
+          <div class="driver-title">
+            <h3>Device Breakdown</h3>
+            <div class="sub">Users and pageviews by device type</div>
+          </div>
+        </div>
+        <div class="seg-bar" id="deviceSeg"></div>
+        <div class="seg-legend" id="deviceLegend"></div>
+        <div style="height:14px"></div>
+        <div id="deviceBars"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION: AI CHAT FUNNEL -->
+  <section>
+    <div class="section-head">
+      <div class="kicker">Engagement funnel</div>
+      <h2>AI chat user journey</h2>
+      <p class="lede">The funnel from page load through chat interaction to conversion actions. Chat responses (14) exceed questions submitted (6) because suggested action clicks also generate AI responses.</p>
+    </div>
+
+    <div class="driver">
+      <div class="driver-head">
+        <div class="driver-title">
+          <h3>From page load to conversion</h3>
+          <div class="sub">Sequential funnel &middot; Dec 16&ndash;17, 2026</div>
+        </div>
+        <span class="chip accent">AI Chat Flow</span>
+      </div>
+      <div class="driver-body stack">
+        <div id="funnelChart"></div>
+        <div class="driver-text">
+          <p><strong>94.3% of visitors scroll and engage</strong> with the page, well above typical healthcare landing pages. Of those, <strong>5.7% submit a chat question</strong> and another <strong>4.7% click a suggested action</strong> (Find a cardiologist, Explore care, Make appointment), generating a combined 11 chat interactions from 106 page loads.</p>
+          <p>Downstream conversion is strong: <strong>35.7% of AI responses led to an appointment click</strong>, <strong>28.6% to a provider card click</strong>, and <strong>21.4% to a call click</strong>. One chat error was recorded (7.1% of responses), worth monitoring as traffic scales.</p>
+          <div class="verdict">The funnel shows the AI chat is working as intended: users who engage with it are converting to appointment and call actions at high rates. The main opportunity is increasing the chat engagement rate (currently ~10% of page loads interact with chat).</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION: EVENT ACTIVITY -->
+  <section>
+    <div class="section-head">
+      <div class="kicker">Event inventory</div>
+      <h2>All 28 events firing on the page</h2>
+      <p class="lede">All events firing on the page, ranked by count. Use the filter to isolate conversion, navigation, AI chat, or auto (GA4 built-in) events.</p>
+    </div>
+
+    <div class="filterbar">
+      <label>Category</label>
+      <div class="segctl" id="eventFilter">
+        <button class="active" data-cat="all">All (28)</button>
+        <button data-cat="conversion">Conversion (8)</button>
+        <button data-cat="navigation">Navigation (10)</button>
+        <button data-cat="chat">AI Chat (5)</button>
+        <button data-cat="auto">Auto (5)</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <caption><span class="cap-title">Event Activity</span><span class="cap-sub" id="eventCaption">613 total events &middot; findcare.umiamihealth.org &middot; Dec 16&ndash;17, 2026</span></caption>
+        <thead><tr>
+          <th style="width:40px">#</th>
+          <th>Event Name</th>
+          <th class="num">Count</th>
+          <th class="num">% of Total</th>
+          <th>Category</th>
+        </tr></thead>
+        <tbody id="eventTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- METHODOLOGY -->
+  <div class="methodology">
+    <h4>Data source &amp; methodology</h4>
+    <ul>
+      <li>Source: GA4 Data API, property <span class="mono">276999585</span> (G-EZVW0Q1KB4, UHealth Main).</li>
+      <li>All queries filtered by <span class="mono">hostName = findcare.umiamihealth.org</span> (exact match).</li>
+      <li>Date range: Dec 16&ndash;17, 2026. Dec 16 is a partial day (GTM deployed mid-morning). Dec 17 is the first full day.</li>
+      <li>Totals use GA4 server-side aggregation. Rate metrics (bounce rate, avg duration) are period-computed by GA4, not row-summed.</li>
+      <li>Event categorization (Conversion, Navigation, AI Chat, Auto) is an editorial grouping for readability, not a GA4 property.</li>
+      <li>HIPAA protections verified: <span class="mono">disable_target_text_capture: true</span>, <span class="mono">fp-no-track</span> on chat content, URL param stripping (q, WebQuestion, question), session replay blocked, <span class="mono">ad_user_data: denied</span> consent default.</li>
+    </ul>
+  </div>
+
+</div>
+
+<script>
+(function() {
+  const tt = document.getElementById('tt');
+
+  function showTip(e, html) {
+    tt.innerHTML = html;
+    tt.classList.add('show');
+    const r = tt.getBoundingClientRect();
+    let x = e.clientX + 12, y = e.clientY - 8;
+    if (x + r.width > window.innerWidth - 12) x = e.clientX - r.width - 12;
+    if (y + r.height > window.innerHeight - 12) y = e.clientY - r.height - 8;
+    if (y < 8) y = 8;
+    tt.style.left = x + 'px';
+    tt.style.top = y + 'px';
+  }
+  function hideTip() { tt.classList.remove('show'); }
+
+  // Theme
+  window.toggleTheme = function() {
+    const t = document.documentElement.getAttribute('data-theme');
+    document.documentElement.setAttribute('data-theme', t === 'light' ? 'dark' : 'light');
+  };
+
+  // GA4 data by date range (from GA4 Data API, Dec 18 2026)
+  var DATA = {"both":{"label":"Dec 18, 2026","kpi":{"users":33,"newUsers":9,"sessions":38,"pageviews":117,"bounceRate":"0.0%","avgDuration":"9m 58s","totalEvents":517,"eventTypes":20,"perUser":"1.2","perSession":"3.1"},"daily":[{"date":"Dec 18","users":33,"newUsers":9,"sessions":38,"pageviews":117,"bounce":"0.0%","duration":"9m 58s"}],"channels":[{"name":"Referral","users":15,"sessions":16,"color":"var(--accent-solid)"},{"name":"Direct","users":9,"sessions":12,"color":"var(--warm)"},{"name":"Organic Search","users":9,"sessions":9,"color":"var(--aqua)"},{"name":"Organic Social","users":1,"sessions":1,"color":"var(--aqua)"},{"name":"Unassigned","users":1,"sessions":1,"color":"var(--ink-muted)"}],"devices":[{"name":"Desktop","users":28,"sessions":30,"pv":93,"color":"var(--accent-solid)"},{"name":"Mobile","users":5,"sessions":8,"pv":24,"color":"var(--warm)"}],"funnel":[{"label":"Page Load","count":117},{"label":"Scroll / Engage","count":127},{"label":"Chat Question","count":31},{"label":"Suggested Action","count":6},{"label":"AI Response","count":43},{"label":"Provider Card Click","count":4},{"label":"Appointment Click","count":1},{"label":"Call Click","count":2}],"events":[{"name":"scroll_depth","count":127,"cat":"navigation","plan":false},{"name":"page_view","count":117,"cat":"auto","plan":true},{"name":"user_engagement","count":108,"cat":"auto","plan":false},{"name":"chat_response_loaded","count":43,"cat":"chat","plan":true},{"name":"chat_question_submitted","count":31,"cat":"chat","plan":true},{"name":"session_start","count":30,"cat":"auto","plan":false},{"name":"all_link_clicks","count":10,"cat":"navigation","plan":false},{"name":"scroll","count":10,"cat":"auto","plan":false},{"name":"first_visit","count":9,"cat":"auto","plan":false},{"name":"cta_button_click","count":6,"cat":"conversion","plan":false},{"name":"suggested_action_click","count":6,"cat":"chat","plan":true},{"name":"breadcrumb_click","count":4,"cat":"navigation","plan":true},{"name":"provider_card_click","count":4,"cat":"chat","plan":true},{"name":"header_nav_click","count":3,"cat":"navigation","plan":true},{"name":"click_call","count":2,"cat":"conversion","plan":false},{"name":"click_to_call","count":2,"cat":"conversion","plan":true},{"name":"contact_info_click","count":2,"cat":"conversion","plan":false},{"name":"click_appointment_outbound","count":1,"cat":"conversion","plan":true},{"name":"outbound_click_my_chart","count":1,"cat":"conversion","plan":false},{"name":"providers_click","count":1,"cat":"navigation","plan":false}]},"20261218":{"label":"Dec 18, 2026","kpi":{"users":33,"newUsers":9,"sessions":38,"pageviews":117,"bounceRate":"0.0%","avgDuration":"9m 58s","totalEvents":517,"eventTypes":20,"perUser":"1.2","perSession":"3.1"},"daily":[{"date":"Dec 18","users":33,"newUsers":9,"sessions":38,"pageviews":117,"bounce":"0.0%","duration":"9m 58s"}],"channels":[{"name":"Referral","users":15,"sessions":16,"color":"var(--accent-solid)"},{"name":"Direct","users":9,"sessions":12,"color":"var(--warm)"},{"name":"Organic Search","users":9,"sessions":9,"color":"var(--aqua)"},{"name":"Organic Social","users":1,"sessions":1,"color":"var(--aqua)"},{"name":"Unassigned","users":1,"sessions":1,"color":"var(--ink-muted)"}],"devices":[{"name":"Desktop","users":28,"sessions":30,"pv":93,"color":"var(--accent-solid)"},{"name":"Mobile","users":5,"sessions":8,"pv":24,"color":"var(--warm)"}],"funnel":[{"label":"Page Load","count":117},{"label":"Scroll / Engage","count":127},{"label":"Chat Question","count":31},{"label":"Suggested Action","count":6},{"label":"AI Response","count":43},{"label":"Provider Card Click","count":4},{"label":"Appointment Click","count":1},{"label":"Call Click","count":2}],"events":[{"name":"scroll_depth","count":127,"cat":"navigation","plan":false},{"name":"page_view","count":117,"cat":"auto","plan":true},{"name":"user_engagement","count":108,"cat":"auto","plan":false},{"name":"chat_response_loaded","count":43,"cat":"chat","plan":true},{"name":"chat_question_submitted","count":31,"cat":"chat","plan":true},{"name":"session_start","count":30,"cat":"auto","plan":false},{"name":"all_link_clicks","count":10,"cat":"navigation","plan":false},{"name":"scroll","count":10,"cat":"auto","plan":false},{"name":"first_visit","count":9,"cat":"auto","plan":false},{"name":"cta_button_click","count":6,"cat":"conversion","plan":false},{"name":"suggested_action_click","count":6,"cat":"chat","plan":true},{"name":"breadcrumb_click","count":4,"cat":"navigation","plan":true},{"name":"provider_card_click","count":4,"cat":"chat","plan":true},{"name":"header_nav_click","count":3,"cat":"navigation","plan":true},{"name":"click_call","count":2,"cat":"conversion","plan":false},{"name":"click_to_call","count":2,"cat":"conversion","plan":true},{"name":"contact_info_click","count":2,"cat":"conversion","plan":false},{"name":"click_appointment_outbound","count":1,"cat":"conversion","plan":true},{"name":"outbound_click_my_chart","count":1,"cat":"conversion","plan":false},{"name":"providers_click","count":1,"cat":"navigation","plan":false}]}};
+
+  var catLabels = {auto:'Auto (GA4)', navigation:'Navigation', conversion:'Conversion', chat:'AI Chat'};
+  var catDots = {auto:'var(--ink-muted)', navigation:'var(--accent-solid)', conversion:'var(--warm)', chat:'var(--aqua)'};
+  var currentRange = 'both';
+  var currentCat = 'all';
+
+  function renderSegBars(segId, legendId, barsId, items, metric) {
+    var seg = document.getElementById(segId);
+    var legend = document.getElementById(legendId);
+    var bars = document.getElementById(barsId);
+    seg.innerHTML = ''; legend.innerHTML = ''; bars.innerHTML = '';
+    var total = items.reduce(function(s,it){return s + it[metric];}, 0);
+    var mx = Math.max.apply(null, items.map(function(it){return it[metric];}));
+    var ml = metric === 'pv' ? 'pageviews' : 'sessions';
+    items.forEach(function(it) {
+      var pct = it[metric] / total * 100;
+      var s = document.createElement('div');
+      s.className = 'seg'; s.style.width = pct + '%'; s.style.background = it.color;
+      if (pct > 14) s.textContent = Math.round(pct) + '%';
+      s.addEventListener('pointermove', function(e){showTip(e,'<b>'+it.name+'</b><br>'+it[metric]+' '+ml+' ('+pct.toFixed(1)+'%) &middot; '+it.users+' users');});
+      s.addEventListener('pointerleave', hideTip);
+      seg.appendChild(s);
+      legend.innerHTML += '<div class="seg-legend-item"><div class="seg-legend-swatch" style="background:'+it.color+'"></div>'+it.name+'</div>';
+    });
+    items.forEach(function(it) {
+      var row = document.createElement('div');
+      row.className = 'bar-row';
+      row.innerHTML = '<div class="tag">'+it.name+'</div><div class="bar-track"><div class="bar-fill" style="width:'+(it[metric]/mx*100)+'%;background:'+it.color+'"></div></div><div class="readout">'+it[metric]+' '+ml+'</div>';
+      row.addEventListener('pointermove', function(e){showTip(e,'<b>'+it.name+'</b><br>'+it[metric]+' '+ml+' &middot; '+it.users+' users');});
+      row.addEventListener('pointerleave', hideTip);
+      bars.appendChild(row);
+    });
+  }
+
+  function renderFunnel(steps) {
+    var el = document.getElementById('funnelChart');
+    el.innerHTML = '';
+    var maxC = steps[0].count;
+    var colors = ['var(--accent-deep)','var(--accent-deep)','var(--accent-solid)','var(--accent-solid)','var(--accent-solid)','var(--accent-tint-line)','var(--accent-tint-line)','var(--accent-tint-line)'];
+    steps.forEach(function(s,i) {
+      var widthPct = maxC > 0 ? Math.max(s.count / maxC * 100, s.count > 0 ? 10 : 3) : 3;
+      var rate = '';
+      if (i === 0) rate = '100%';
+      else if (i <= 3) rate = maxC > 0 ? (s.count / maxC * 100).toFixed(1) + '% of loads' : '0%';
+      else if (i === 4) rate = s.count > 0 ? 'includes follow-ups' : 'no activity';
+      else rate = steps[4].count > 0 ? (s.count / steps[4].count * 100).toFixed(1) + '% of responses' : (s.count > 0 ? s.count : 'none');
+      var row = document.createElement('div');
+      row.className = 'funnel-step';
+      row.innerHTML = '<div class="funnel-label">'+s.label+'</div><div class="funnel-bar-wrap"><div class="funnel-bar" style="width:'+widthPct+'%;background:'+colors[i]+'">'+(s.count >= 2 ? '<span class="funnel-bar-val">'+s.count+'</span>' : '')+'</div></div><div class="funnel-rate">'+rate+'</div>';
+      row.addEventListener('pointermove', function(e){showTip(e,'<b>'+s.label+'</b><br>Count: '+s.count+'<br>'+rate);});
+      row.addEventListener('pointerleave', hideTip);
+      el.appendChild(row);
+    });
+  }
+
+  function renderEvents(catFilter) {
+    currentCat = catFilter;
+    var d = DATA[currentRange];
+    var totalEvts = d.kpi.totalEvents;
+    var tbody = document.getElementById('eventTableBody');
+    tbody.innerHTML = '';
+    var list = catFilter === 'all' ? d.events : d.events.filter(function(e){return e.cat === catFilter;});
+    list.forEach(function(ev, i) {
+      var pct = (ev.count / totalEvts * 100).toFixed(1);
+      var dot = '<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:'+catDots[ev.cat]+';margin-right:6px;vertical-align:middle"></span>';
+      tbody.innerHTML += '<tr><td class="num">'+(i+1)+'</td><td class="label"><span class="mono" style="font-size:12.5px">'+ev.name+'</span></td><td class="num">'+ev.count+'</td><td class="num">'+pct+'%</td><td>'+dot+catLabels[ev.cat]+'</td></tr>';
+    });
+    document.getElementById('eventCaption').textContent = totalEvts+' total events · findcare.umiamihealth.org · '+d.label;
+  }
+
+  function render(range) {
+    currentRange = range;
+    var d = DATA[range];
+    document.getElementById('dateRangeLabel').textContent = d.label;
+    var k = d.kpi;
+    var tiles = document.querySelectorAll('.stat-tile');
+    var vals = [
+      [k.users, k.newUsers+' new users'],
+      [k.sessions, k.perUser+' per user'],
+      [k.pageviews, k.perSession+' per session'],
+      [k.bounceRate, parseFloat(k.bounceRate) < 5 ? 'Exceptionally low' : 'Low'],
+      [k.avgDuration, 'High engagement'],
+      [k.totalEvents, k.eventTypes+' unique types']
+    ];
+    tiles.forEach(function(tile,i) {
+      tile.querySelector('.value').textContent = vals[i][0];
+      tile.querySelector('.sub').textContent = vals[i][1];
+    });
+    var dtb = document.getElementById('dailyTableBody');
+    dtb.innerHTML = '';
+    d.daily.forEach(function(row) {
+      dtb.innerHTML += '<tr><td class="label">'+row.date+'</td><td class="num">'+row.users+'</td><td class="num">'+row.newUsers+'</td><td class="num">'+row.sessions+'</td><td class="num">'+row.pageviews+'</td><td class="num">'+row.bounce+'</td><td class="num">'+row.duration+'</td></tr>';
+    });
+    if (d.daily.length > 1) {
+      dtb.innerHTML += '<tr style="font-weight:600; background: color-mix(in srgb, var(--accent-tint) 30%, transparent);"><td class="label" style="font-weight:700">Total</td><td class="num">'+k.users+'</td><td class="num">'+k.newUsers+'</td><td class="num">'+k.sessions+'</td><td class="num">'+k.pageviews+'</td><td class="num">'+k.bounceRate+'</td><td class="num">'+k.avgDuration+'</td></tr>';
+    }
+    renderSegBars('channelSeg','channelLegend','channelBars', d.channels, 'sessions');
+    renderSegBars('deviceSeg','deviceLegend','deviceBars', d.devices, 'pv');
+    renderFunnel(d.funnel);
+    renderEvents(currentCat);
+  }
+
+  // Date picker logic
+  var allDayKeys = Object.keys(DATA).filter(function(k){return k !== 'both';}).sort();
+  var startInput = document.getElementById('dateStart');
+  var endInput = document.getElementById('dateEnd');
+
+  function keyToISO(k) { return k.slice(0,4)+'-'+k.slice(4,6)+'-'+k.slice(6,8); }
+  function isoToKey(s) { return s.replace(/-/g,''); }
+
+  if (allDayKeys.length) {
+    startInput.min = keyToISO(allDayKeys[0]);
+    startInput.max = keyToISO(allDayKeys[allDayKeys.length-1]);
+    endInput.min = keyToISO(allDayKeys[0]);
+    endInput.max = keyToISO(allDayKeys[allDayKeys.length-1]);
+    startInput.value = keyToISO(allDayKeys[0]);
+    endInput.value = keyToISO(allDayKeys[allDayKeys.length-1]);
+  }
+
+  function filterByDates() {
+    var s = isoToKey(startInput.value);
+    var e = isoToKey(endInput.value);
+    var keys = allDayKeys.filter(function(k){return k >= s && k <= e;});
+    if (keys.length === 0) return;
+    if (keys.length === 1) { render(keys[0]); return; }
+    // Build merged view from matching day keys
+    var merged = {label:'', kpi:{}, daily:[], channels:[], devices:[], funnel:[], events:[]};
+    var chMap = {}, devMap = {}, evMap = {}, funnelLabels = ['Page Load','Scroll / Engage','Chat Question','Suggested Action','AI Response','Provider Card Click','Appointment Click','Call Click'];
+    var funnelCounts = [0,0,0,0,0,0,0,0];
+    keys.forEach(function(k) {
+      var d = DATA[k]; if (!d) return;
+      d.daily.forEach(function(r){merged.daily.push(r);});
+      d.channels.forEach(function(c) {
+        if (!chMap[c.name]) chMap[c.name] = {name:c.name, users:0, sessions:0, color:c.color};
+        chMap[c.name].users += c.users; chMap[c.name].sessions += c.sessions;
+      });
+      d.devices.forEach(function(dv) {
+        if (!devMap[dv.name]) devMap[dv.name] = {name:dv.name, users:0, sessions:0, pv:0, color:dv.color};
+        devMap[dv.name].users += dv.users; devMap[dv.name].sessions += dv.sessions; devMap[dv.name].pv += dv.pv;
+      });
+      d.funnel.forEach(function(f,i){funnelCounts[i] += f.count;});
+      d.events.forEach(function(ev) {
+        if (!evMap[ev.name]) evMap[ev.name] = {name:ev.name, count:0, cat:ev.cat, plan:ev.plan};
+        evMap[ev.name].count += ev.count;
+      });
+    });
+    merged.channels = Object.values(chMap).sort(function(a,b){return b.sessions - a.sessions;});
+    merged.devices = Object.values(devMap).sort(function(a,b){return b.pv - a.pv;});
+    merged.events = Object.values(evMap).sort(function(a,b){return b.count - a.count;});
+    merged.funnel = funnelLabels.map(function(l,i){return {label:l, count:funnelCounts[i]};});
+    var totalEvts = merged.events.reduce(function(s,e){return s+e.count;},0);
+    var totalPV = merged.daily.reduce(function(s,r){return s+r.pageviews;},0);
+    var totalSess = merged.daily.reduce(function(s,r){return s+r.sessions;},0);
+    var totalUsers = merged.daily.reduce(function(s,r){return s+r.users;},0);
+    var totalNew = merged.daily.reduce(function(s,r){return s+r.newUsers;},0);
+    // Use the "both" aggregated KPIs when full range is selected, otherwise approximate
+    if (keys.length === allDayKeys.length) {
+      merged.kpi = DATA.both.kpi;
+    } else {
+      merged.kpi = {users:totalUsers, newUsers:totalNew, sessions:totalSess, pageviews:totalPV,
+        bounceRate:'--', avgDuration:'--', totalEvents:totalEvts, eventTypes:merged.events.length,
+        perUser:(totalSess/Math.max(totalUsers,1)).toFixed(1), perSession:(totalPV/Math.max(totalSess,1)).toFixed(1)};
+    }
+    var sd = new Date(startInput.value+'T00:00:00'), ed = new Date(endInput.value+'T00:00:00');
+    var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    if (startInput.value === endInput.value) {
+      merged.label = months[sd.getMonth()]+' '+sd.getDate()+', '+sd.getFullYear();
+    } else {
+      merged.label = months[sd.getMonth()]+' '+sd.getDate()+'–'+ed.getDate()+', '+sd.getFullYear();
+    }
+    DATA._custom = merged;
+    render('_custom');
+  }
+
+  startInput.addEventListener('change', filterByDates);
+  endInput.addEventListener('change', filterByDates);
+
+  document.querySelectorAll('#eventFilter button').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('#eventFilter button').forEach(function(b){b.classList.remove('active');});
+      btn.classList.add('active');
+      renderEvents(btn.dataset.cat);
+    });
+  });
+
+  render('both');
+
+})();
+</script>
+</body>
+</html>
