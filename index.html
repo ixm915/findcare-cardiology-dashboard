@@ -603,8 +603,8 @@
       else rate = steps[4].count > 0 ? (s.count / steps[4].count * 100).toFixed(1) + '% of responses' : (s.count > 0 ? s.count : 'none');
       var row = document.createElement('div');
       row.className = 'funnel-step';
-      row.innerHTML = '<div class="funnel-label">'+s.label+'</div><div class="funnel-bar-wrap"><div class="funnel-bar" style="width:'+widthPct+'%;background:'+colors[i]+'">'+(s.count >= 2 ? '<span class="funnel-bar-val">'+s.count+'</span>' : '')+'</div></div><div class="funnel-rate">'+rate+'</div>';
-      row.addEventListener('pointermove', function(e){showTip(e,'<b>'+s.label+'</b><br>Count: '+s.count+'<br>'+rate);});
+      row.innerHTML = '<div class="funnel-label">'+s.label+'</div><div class="funnel-bar-wrap"><div class="funnel-bar" style="width:'+widthPct+'%;background:'+colors[i]+'">'+(s.count >= 2 ? '<span class="funnel-bar-val">'+fmtN(s.count)+'</span>' : '')+'</div></div><div class="funnel-rate">'+rate+'</div>';
+      row.addEventListener('pointermove', function(e){showTip(e,'<b>'+s.label+'</b><br>Count: '+fmtN(s.count)+'<br>'+rate);});
       row.addEventListener('pointerleave', hideTip);
       el.appendChild(row);
     });
@@ -620,10 +620,12 @@
     list.forEach(function(ev, i) {
       var pct = (ev.count / totalEvts * 100).toFixed(1);
       var dot = '<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:'+catDots[ev.cat]+';margin-right:6px;vertical-align:middle"></span>';
-      tbody.innerHTML += '<tr><td class="num">'+(i+1)+'</td><td class="label"><span class="mono" style="font-size:12.5px">'+ev.name+'</span></td><td class="num">'+ev.count+'</td><td class="num">'+pct+'%</td><td>'+dot+catLabels[ev.cat]+'</td></tr>';
+      tbody.innerHTML += '<tr><td class="num">'+(i+1)+'</td><td class="label"><span class="mono" style="font-size:12.5px">'+ev.name+'</span></td><td class="num">'+fmtN(ev.count)+'</td><td class="num">'+pct+'%</td><td>'+dot+catLabels[ev.cat]+'</td></tr>';
     });
-    document.getElementById('eventCaption').textContent = totalEvts+' total events · findcare.umiamihealth.org · '+d.label;
+    document.getElementById('eventCaption').textContent = fmtN(totalEvts)+' total events · findcare.umiamihealth.org · '+d.label;
   }
+
+  function fmtN(n) { return typeof n === 'number' ? n.toLocaleString() : n; }
 
   function render(range) {
     currentRange = range;
@@ -632,12 +634,12 @@
     var k = d.kpi;
     var tiles = document.querySelectorAll('.stat-tile');
     var vals = [
-      [k.users, k.newUsers+' new users'],
-      [k.sessions, k.perUser+' per user'],
-      [k.pageviews, k.perSession+' per session'],
+      [fmtN(k.users), fmtN(k.newUsers)+' new users'],
+      [fmtN(k.sessions), k.perUser+' per user'],
+      [fmtN(k.pageviews), k.perSession+' per session'],
       [k.bounceRate, parseFloat(k.bounceRate) < 5 ? 'Exceptionally low' : 'Low'],
       [k.avgDuration, 'High engagement'],
-      [k.totalEvents, k.eventTypes+' unique types']
+      [fmtN(k.totalEvents), k.eventTypes+' unique types']
     ];
     tiles.forEach(function(tile,i) {
       tile.querySelector('.value').textContent = vals[i][0];
@@ -646,10 +648,10 @@
     var dtb = document.getElementById('dailyTableBody');
     dtb.innerHTML = '';
     d.daily.forEach(function(row) {
-      dtb.innerHTML += '<tr><td class="label">'+row.date+'</td><td class="num">'+row.users+'</td><td class="num">'+row.newUsers+'</td><td class="num">'+row.sessions+'</td><td class="num">'+row.pageviews+'</td><td class="num">'+row.bounce+'</td><td class="num">'+row.duration+'</td></tr>';
+      dtb.innerHTML += '<tr><td class="label">'+row.date+'</td><td class="num">'+fmtN(row.users)+'</td><td class="num">'+fmtN(row.newUsers)+'</td><td class="num">'+fmtN(row.sessions)+'</td><td class="num">'+fmtN(row.pageviews)+'</td><td class="num">'+row.bounce+'</td><td class="num">'+row.duration+'</td></tr>';
     });
     if (d.daily.length > 1) {
-      dtb.innerHTML += '<tr style="font-weight:600; background: color-mix(in srgb, var(--accent-tint) 30%, transparent);"><td class="label" style="font-weight:700">Total</td><td class="num">'+k.users+'</td><td class="num">'+k.newUsers+'</td><td class="num">'+k.sessions+'</td><td class="num">'+k.pageviews+'</td><td class="num">'+k.bounceRate+'</td><td class="num">'+k.avgDuration+'</td></tr>';
+      dtb.innerHTML += '<tr style="font-weight:600; background: color-mix(in srgb, var(--accent-tint) 30%, transparent);"><td class="label" style="font-weight:700">Total</td><td class="num">'+fmtN(k.users)+'</td><td class="num">'+fmtN(k.newUsers)+'</td><td class="num">'+fmtN(k.sessions)+'</td><td class="num">'+fmtN(k.pageviews)+'</td><td class="num">'+k.bounceRate+'</td><td class="num">'+k.avgDuration+'</td></tr>';
     }
     renderSegBars('channelSeg','channelLegend','channelBars', d.channels, 'sessions');
     renderSegBars('deviceSeg','deviceLegend','deviceBars', d.devices, 'pv');
