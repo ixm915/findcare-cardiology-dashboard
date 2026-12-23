@@ -595,10 +595,10 @@
     var maxC = steps[0].count;
     var colors = ['var(--accent-deep)','var(--accent-deep)','var(--accent-solid)','var(--accent-solid)','var(--accent-solid)','var(--accent-tint-line)','var(--accent-tint-line)','var(--accent-tint-line)'];
     steps.forEach(function(s,i) {
-      var widthPct = maxC > 0 ? Math.max(s.count / maxC * 100, s.count > 0 ? 10 : 3) : 3;
+      var widthPct = maxC > 0 ? Math.min(Math.max(s.count / maxC * 100, s.count > 0 ? 10 : 3), 100) : 3;
       var rate = '';
       if (i === 0) rate = '100%';
-      else if (i <= 3) rate = maxC > 0 ? (s.count / maxC * 100).toFixed(1) + '% of loads' : '0%';
+      else if (i <= 3) rate = maxC > 0 ? Math.min(s.count / maxC * 100, 100).toFixed(1) + '% of loads' : '0%';
       else if (i === 4) rate = s.count > 0 ? 'includes follow-ups' : 'no activity';
       else rate = steps[4].count > 0 ? (s.count / steps[4].count * 100).toFixed(1) + '% of responses' : (s.count > 0 ? s.count : 'none');
       var row = document.createElement('div');
